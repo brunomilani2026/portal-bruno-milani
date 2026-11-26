@@ -27,6 +27,22 @@ function dataBR(iso: string): string {
 
 /** Mensagem de cobrança (modelo do Bruno), no formato do WhatsApp (*negrito*). */
 function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): string {
+  // Alunos menores: a cobrança vai para o responsável (Pipo → mãe, Natália).
+  if (nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() === "pipo") {
+    return [
+      "Olá, Natália, tudo bem? 👋",
+      "",
+      `Entramos em contato a respeito das aulas de cavaquinho do Pipo. Identificamos que a mensalidade dele, com vencimento em *${dataBR(vencimentoISO)}*, no valor de *R$ ${brl2.format(valor)}*, ainda consta como pendente em nosso sistema.`,
+      "",
+      "Para manter seus pagamentos e suas aulas em dia, pedimos que realize a regularização assim que possível.",
+      "",
+      "Caso precise de alguma informação sobre o pagamento, estamos à disposição para ajudar.",
+      "",
+      "🤖 *Mensagem automática — Agenda Pro Music*",
+      "",
+      "Se o pagamento já tiver sido realizado, por favor, desconsidere esta mensagem. A confirmação pode levar algum tempo para ser atualizada em nosso sistema.",
+    ].join("\n");
+  }
   return [
     `Olá, ${nome}! 👋`,
     "",
