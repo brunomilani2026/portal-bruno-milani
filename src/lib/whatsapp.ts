@@ -30,7 +30,7 @@ function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): s
   // Alunos menores: a cobrança vai para o responsável (Pipo → mãe, Natália).
   if (nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() === "pipo") {
     return [
-      "Olá, Natália, tudo bem? 👋",
+      "Olá, Natália, tudo bem?",
       "",
       `Entramos em contato a respeito das aulas de cavaquinho do Pipo. Identificamos que a mensalidade dele, com vencimento em *${dataBR(vencimentoISO)}*, no valor de *R$ ${brl2.format(valor)}*, ainda consta como pendente em nosso sistema.`,
       "",
@@ -38,13 +38,32 @@ function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): s
       "",
       "Caso precise de alguma informação sobre o pagamento, estamos à disposição para ajudar.",
       "",
-      "🤖 *Mensagem automática — Agenda Pro Music*",
+      "*Mensagem automática — Agenda Pro Music*",
+      "",
+      "Se o pagamento já tiver sido realizado, por favor, desconsidere esta mensagem. A confirmação pode levar algum tempo para ser atualizada em nosso sistema.",
+    ].join("\n");
+  }
+  // Anderson é aula avulsa (R$ 150 por aula): o vencimento é a data da aula + 3 dias.
+  if (nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() === "anderson") {
+    const aula = new Date(`${vencimentoISO}T12:00:00`);
+    aula.setDate(aula.getDate() - 3);
+    const dataAula = Number.isNaN(aula.getTime()) ? dataBR(vencimentoISO) : dataBR(aula.toISOString().slice(0, 10));
+    return [
+      `Olá, ${nome}!`,
+      "",
+      `Identificamos que a sua aula avulsa do dia *${dataAula}*, no valor de *R$ ${brl2.format(valor)}*, ainda consta como pendente em nosso sistema.`,
+      "",
+      "Para manter seus pagamentos e suas aulas em dia, pedimos que realize a regularização assim que possível.",
+      "",
+      "Caso precise de alguma informação sobre o pagamento, estamos à disposição para ajudar.",
+      "",
+      "*Mensagem automática — Agenda Pro Music*",
       "",
       "Se o pagamento já tiver sido realizado, por favor, desconsidere esta mensagem. A confirmação pode levar algum tempo para ser atualizada em nosso sistema.",
     ].join("\n");
   }
   return [
-    `Olá, ${nome}! 👋`,
+    `Olá, ${nome}!`,
     "",
     `Identificamos que a sua mensalidade com vencimento em *${dataBR(vencimentoISO)}*, no valor de *R$ ${brl2.format(valor)}*, ainda consta como pendente em nosso sistema.`,
     "",
@@ -52,7 +71,7 @@ function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): s
     "",
     "Caso precise de alguma informação sobre o pagamento, estamos à disposição para ajudar.",
     "",
-    "🤖 *Mensagem automática — Agenda Pro Music*",
+    "*Mensagem automática — Agenda Pro Music*",
     "",
     "Se o pagamento já tiver sido realizado, por favor, desconsidere esta mensagem. A confirmação pode levar algum tempo para ser atualizada em nosso sistema.",
   ].join("\n");
