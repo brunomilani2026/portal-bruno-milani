@@ -187,13 +187,15 @@ export function proximaDoAluno(proximas: Record<string, string>, nome: string): 
 
 /**
  * Chave da aula vinda do Calendar. O Agenda Pro só escreve o primeiro nome no título, então os nomes repetidos
- * são separados por regra (definida pelo Bruno em 12/11/2026): Marcos de violão = Marcos Antônio, Marcos de cavaquinho = Marcos Garcia;
+ * são separados por regra (definida pelo Bruno em 12/11/2026; os dois Bruno em 30/11/2026): Marcos de violão = Marcos Antônio, Marcos de cavaquinho = Marcos Garcia;
  * Diego de terça 11h = Diego Pereira, Diego de quinta 12h = Diego Dionizio Luiz.
  */
 export function chaveDaAula(titulo: string, data: string, hora: string): string {
   const k = chaveAluno(titulo);
   const t = titulo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   if (k === "marcos") return t.includes("violao") ? "marcos antonio" : t.includes("cavaquinho") ? "marcos garcia" : k;
+  // Dois Bruno (regra do Bruno, 24/11/2026): banjo e "Reposição" = Bruno dos Santos Araujo; cavaquinho (terça 15h) = Bruno Damasceno.
+  if (k === "bruno") return /banjo|reposicao/.test(t) ? "bruno dos santos araujo" : "bruno damasceno";
   if (k === "diego") {
     const dia = new Date(`${data}T12:00:00-03:00`).getUTCDay(); // 2 = terça, 4 = quinta
     if (dia === 2 && hora.startsWith("11:")) return "diego pereira";
