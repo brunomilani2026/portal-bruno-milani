@@ -268,6 +268,7 @@ export async function carregarMeuDia(): Promise<MeuDia> {
       for (const linha of txt(d.detalhe).split(";;")) {
         const [data, hora, titulo, local, id] = linha.split("|");
         if (!data || !hora || !titulo) continue;
+        if (/vin[ií]cius/i.test(titulo)) continue; // Vinicius Okamoto desistiu (01/12/2026); as aulas dele seguem no Agenda Pro
         if (data !== hoje && data !== amanha) continue;
         snapshotItens.push({
           ...vazio(`agenda:ev:${id || `${data}-${hora}-${titulo}`}`),
