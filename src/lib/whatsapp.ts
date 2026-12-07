@@ -79,13 +79,36 @@ function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): s
   ].join("\n");
 }
 
-/** Vencimento que cai no sábado ou domingo só conta como atrasado a partir do dia seguinte à segunda-feira (combinado com o Bruno, 07/12/2026). */
+/** Feriados NACIONAIS do Brasil do ano (AAAA-MM-DD): fixos + Sexta-feira Santa (Páscoa − 2 dias). */
+function feriadosNacionais(ano: number): Set<string> {
+  const f = new Set<string>(
+    ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"].map((md) => `${ano}-${md}`),
+  );
+  // Páscoa (algoritmo de Meeus/Jones/Butcher)
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+  const d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31);
+  const dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const pascoa = new Date(Date.UTC(ano, mes - 1, dia, 12));
+  pascoa.setUTCDate(pascoa.getUTCDate() - 2);
+  f.add(pascoa.toISOString().slice(0, 10));
+  return f;
+}
+
+/** Vencimento em sábado, domingo ou feriado nacional passa para o próximo dia útil; só é atraso a partir do dia seguinte (combinado com o Bruno, 07/12/2026). */
 function vencimentoEfetivo(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const d = new Date(`${iso}T12:00:00Z`);
-  const dia = d.getUTCDay(); // 0 = domingo, 6 = sábado
-  if (dia === 6) d.setUTCDate(d.getUTCDate() + 2);
-  else if (dia === 0) d.setUTCDate(d.getUTCDate() + 1);
+  for (let n = 0; n < 10; n++) {
+    const dow = d.getUTCDay(); // 0 = domingo, 6 = sábado
+    const dia = d.toISOString().slice(0, 10);
+    if (dow !== 0 && dow !== 6 && !feriadosNacionais(d.getUTCFullYear()).has(dia)) break;
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
   return d.toISOString().slice(0, 10);
 }
 
