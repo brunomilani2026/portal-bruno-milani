@@ -197,9 +197,11 @@ export function chaveDaAula(titulo: string, data: string, hora: string): string 
   // Dois Bruno (regra do Bruno, 24/11/2026): banjo e "Reposição" = Bruno dos Santos Araujo; cavaquinho (terça 15h) = Bruno Damasceno.
   if (k === "bruno") return /banjo|reposicao/.test(t) ? "bruno dos santos araujo" : "bruno damasceno";
   if (k === "diego") {
+    // Diego Pereira = terça, cavaquinho (o horário mudou: 11h, 16h, 09h...); Diego Dionizio Luiz = quinta, "Banjo/Cavaquinho".
+    // Por isso a regra é pelo DIA da semana e pelo título, e não pela hora.
     const dia = new Date(`${data}T12:00:00-03:00`).getUTCDay(); // 2 = terça, 4 = quinta
-    if (dia === 2 && hora.startsWith("11:")) return "diego pereira";
-    if (dia === 4 && hora.startsWith("12:")) return "diego dionizio luiz";
+    if (t.includes("banjo") || dia === 4) return "diego dionizio luiz";
+    if (dia === 2) return "diego pereira";
   }
   return k;
 }
