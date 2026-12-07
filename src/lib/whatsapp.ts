@@ -1,10 +1,12 @@
-import type { ItemCentral } from "./central";
+import { hojeSP, type ItemCentral } from "./central";
 
 const brl2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Deixa só dígitos e garante o DDI 55. Retorna "" se não parecer um telefone. */
 function normalizarTelefone(bruto: string): string {
   const d = bruto.replace(/\D/g, "");
+  // Número de fora do Brasil, cadastrado com "+" e DDI (ex.: +1 407 341 0024, EUA): vale como está.
+  if (bruto.trim().startsWith("+") && !d.startsWith("55") && d.length >= 8 && d.length <= 15) return d;
   if (d.length === 10 || d.length === 11) return `55${d}`;
   if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
   return "";
@@ -77,12 +79,28 @@ function mensagemCobranca(nome: string, vencimentoISO: string, valor: number): s
   ].join("\n");
 }
 
-export type AcaoWhatsApp = { href: string; rotulo: string } | { semNumero: true } | null;
+/** Vencimento que cai no sábado ou domingo só conta como atrasado a partir do dia seguinte à segunda-feira (combinado com o Bruno, 07/12/2026). */
+function vencimentoEfetivo(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const d = new Date(`${iso}T12:00:00Z`);
+  const dia = d.getUTCDay(); // 0 = domingo, 6 = sábado
+  if (dia === 6) d.setUTCDate(d.getUTCDate() + 2);
+  else if (dia === 0) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export type AcaoWhatsApp ={ href: string; rotulo: string } | { semNumero: true } | null;
 
 export function acaoWhatsApp(item: ItemCentral): AcaoWhatsApp {
   const ehCobranca = item.key.startsWith("aluno-atraso:");
   const ehLead = item.key.startsWith("lead:");
   if (!ehCobranca && !ehLead) return null;
+
+  // Cobrança só aparece como "cobrar" depois do vencimento efetivo (fim de semana passa para a segunda).
+  if (ehCobranca) {
+    const vencChave = item.key.split(":")[2] || item.prazo;
+    if (vencimentoEfetivo(vencChave) >= hojeSP()) return null;
+  }
 
   const tel = telefoneDoItem(item);
   if (!tel) return { semNumero: true };
